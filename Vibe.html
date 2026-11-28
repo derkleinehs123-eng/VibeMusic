@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VIBE Music</title>
+<script src="https://sdk.scdn.co/spotify-player.js"></script>
+<style>
+:root {
+--mint: #9BFFD2;
+--deep: #080B12;
+--fg: #ffffff;
+--muted: #B5C0CA;
+--glass: rgba(255,255,255,0.075);
+--outline: rgba(255,255,255,0.13);
+}
+body.light {
+--deep: #F0F4F7;
+--fg: #111820;
+--muted: #59636D;
+--glass: rgba(255,255,255,0.62);
+--outline: rgba(255,255,255,0.9);
+}
+• { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+background: var(--deep);
+color: var(--fg);
+min-height: 100vh;
+overflow-x: hidden;
+transition: background 0.4s;
+}
+.bg-blur {
+position: fixed;
+border-radius: 50%;
+filter: blur(85px);
+pointer-events: none;
+z-index: 0;
+}
+.blur1 { width: 250px; height: 250px; background: rgba(70,217,160,0.22); top: 60px; left: -90px; }
+.blur2 { width: 260px; height: 260px; background: rgba(109,130,255,0.19); bottom: 130px; right: -75px; }
+.container {
+position: relative;
+z-index: 1;
+max-width: 420px;
+margin: 0 auto;
+padding: 20px 22px 30px;
+display: flex;
+flex-direction: column;
+gap: 18px;
+min-height: 100vh;
+}
+.header { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; }
+.logo h1 { font-size: 30px; font-weight: 900; letter-spacing: 3px; }
+.logo p { font-size: 10px; letter-spacing: 2px; color: var(--muted); margin-top: 2px; }
+.glass-btn {
+width: 44px; height: 44px;
+border-radius: 50%;
+background: var(--glass);
+border: 1px solid var(--outline);
+display: flex; align-items: center; justify-content: center;
+cursor: pointer;
+color: var(--fg);
+font-size: 20px;
+}
+.status-bar {
+display: flex; align-items: center;
+background: var(--glass);
+border: 1px solid var(--outline);
+border-radius: 24px;
+padding: 14px;
+gap: 10px;
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #FFC56E; }
+.dot.connected { background: var(--mint); }
+.status-text { flex: 1; font-size: 13px; }
+.connect-btn { background: none; border: none; color: var(--mint); font-size: 11px; font-weight: 700; cursor: pointer; }
+.player {
+flex: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+}
+.cover {
+width: 100%;
+aspect-ratio: 1;
+max-width: 320px;
+border-radius: 34px;
+background: linear-gradient(135deg, #153C36, #243B66, #111827);
+border: 1px solid var(--outline);
+display: flex;
+align-items: center;
+justify-content: center;
+position: relative;
+overflow: hidden;
+}
+.cover-glow {
+position: absolute;
+width: 190px; height: 190px;
+background: rgba(145,245,206,0.22);
+border-radius: 50%;
+filter: blur(30px);
+}
+.cover-icon { font-size: 100px; color: var(--mint); z-index: 1; }
+.cover-label {
+position: absolute;
+bottom: 22px;
+font-size: 13px;
+letter-spacing: 8px;
+color: rgba(255,255,255,0.24);
+}
+.track-title { font-size: 22px; font-weight: 700; margin-top: 24px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track-artist { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.controls {
+display: flex;
+align-items: center;
+justify-content: space-evenly;
+width: 100%;
+margin-top: 24px;
+}
+.ctrl-btn {
+width: 52px; height: 52px;
+border-radius: 50%;
+background: var(--glass);
+border: 1px solid var(--outline);
+display: flex; align-items: center; justify-content: center;
+cursor: pointer;
+font-size: 24px;
+color: var(--fg);
+}
+.play-btn {
+width: 72px; height: 72px;
+border-radius: 50%;
+background: var(--mint);
+border: none;
+display: flex; align-items: center; justify-content: center;
+cursor: pointer;
+font-size: 38px;
+color: #06251A;
+}
+.uri-box {
+background: var(--glass);
+border: 1px solid var(--outline);
+border-radius: 24px;
+padding: 16px;
+}
+.uri-label { font-size: 10px; letter-spacing: 1.8px; color: var(--muted); font-weight: 700; }
+.uri-row { display: flex; align-items: center; margin-top: 10px; gap: 8px; }
+.uri-input {
+flex: 1;
+background: transparent;
+border: none;
+outline: none;
+color: var(--fg);
+font-size: 13px;
+}
+.uri-input::placeholder { color: var(--muted); }
+.uri-play { background: none; border: none; color: var(--mint); font-size: 28px; cursor: pointer; }
+.error { color: #FF9B9B; font-size: 12px; min-height: 18px; }
+.footer {
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 10px;
+letter-spacing: 1.5px;
+color: var(--muted);
+}
+.footer button { background: none; border: none; color: var(--muted); font-size: 10px; cursor: pointer; }
+.hint {
+font-size: 11px;
+color: var(--muted);
+text-align: center;
+margin-top: -8px;
+}
+</style>
+</head>
+<body>
+<div class="bg-blur blur1"></div>
+<div class="bg-blur blur2"></div>
+
+<div class="container">
+<div class="header">
+<div class="logo">
+<h1>VIBE</h1>
+<p>YOUR SOUND. YOUR SPACE.</p>
+</div>
+<button class="glass-btn" id="themeBtn">☀️</button>
+</div>
+
+<div class="status-bar">
+<div class="dot" id="dot"></div>
+<div class="status-text" id="status">Nicht verbunden</div>
+<button class="connect-btn" id="connectBtn">CONNECT</button>
+</div>
+
+<div class="player">
+<div class="cover">
+<div class="cover-glow"></div>
+<div class="cover-icon">🔊</div>
+<div class="cover-label">VIBE</div>
+</div>
+<div class="track-title" id="title">Ready when you are</div>
+<div class="track-artist" id="artist">Connect + Playlist-Link einfügen</div>
+<div class="controls">
+<button class="ctrl-btn" id="prev">⏮</button>
+<button class="play-btn" id="play">▶</button>
+<button class="ctrl-btn" id="next">⏭</button>
+</div>
+</div>
+
+<div class="uri-box">
+<div class="uri-label">SPOTIFY PLAYLIST / ALBUM / TRACK</div>
+<div class="uri-row">
+<input class="uri-input" id="uri" placeholder="https://open.spotify.com/playlist/...">
+<button class="uri-play" id="uriPlay">▶</button>
+</div>
+</div>
+<div class="hint">Premium Account nötig • Redirect URI im Dashboard setzen</div>
+
+<div class="error" id="error"></div>
+
+<div class="footer">
+<span>BUILT WITH VIBE</span>
+<button id="disconnect">DISCONNECT</button>
+</div>
+</div>
+
+<script>
+const CLIENT_ID = '8475b21e604945968f372418d3652fb8';
+const REDIRECT_URI = window.location.origin + window.location.pathname;
+const SCOPES = [
+'streaming',
+'user-read-email',
+'user-read-private',
+'user-modify-playback-state',
+'user-read-playback-state'
+ ].join(' ');
+
+let player = null;
+let deviceId = null;
+let accessToken = null;
+let dark = true;
+let isPlaying = false;
+
+const statusEl = document.getElementById('status');
+const dot = document.getElementById('dot');
+const titleEl = document.getElementById('title');
+const artistEl = document.getElementById('artist');
+const playBtn = document.getElementById('play');
+const errorEl = document.getElementById('error');
+const uriInput = document.getElementById('uri');
+
+function setError(msg) {
+errorEl.textContent = msg || '';
+}
+
+function setStatus(text, connected = false) {
+statusEl.textContent = text;
+if (connected) dot.classList.add('connected');
+else dot.classList.remove('connected');
+}
+
+// Token aus URL holen (nach Spotify Login)
+function getTokenFromUrl() {
+const hash = window.location.hash.substring(1);
+const params = new URLSearchParams(hash);
+const token = params.get('access_token');
+if (token) {
+// Hash aufräumen
+history.replaceState(null, null, ' ');
+return token;
+}
+return localStorage.getItem('spotify_token');
+}
+
+function saveToken(token) {
+accessToken = token;
+localStorage.setItem('spotify_token', token);
+}
+
+function clearToken() {
+accessToken = null;
+localStorage.removeItem('spotify_token');
+}
+
+// Spotify Login starten
+function login() {
+const authUrl = https://accounts.spotify.com/authorize?client_id=\( {CLIENT_ID}&response_type=token&redirect_uri= \){encodeURIComponent(REDIRECT_URI)}&scope=${encodeURIComponent(SCOPES)}&show_dialog=true`;
+window.location.href = authUrl;
+}
+
+// Player initialisieren
+window.onSpotifyWebPlaybackSDKReady = () => {
+const token = getTokenFromUrl();
+if (!token) return;
+
+accessToken = token;
+saveToken(token);
+
+player = new Spotify.Player({
+name: 'VIBE Music',
+getOAuthToken: cb => { cb(accessToken); },
+volume: 0.8
+});
+
+player.addListener('ready', ({ device_id }) => {
+deviceId = device_id;
+setStatus('Verbunden • Bereit', true);
+setError('');
+console.log('Device ID:', device_id);
+});
+
+player.addListener('not_ready', ({ device_id }) => {
+setStatus('Gerät offline');
+});
+
+player.addListener('player_state_changed', state => {
+if (!state) return;
+isPlaying = !state.paused;
+playBtn.textContent = isPlaying ? '⏸' : '▶';
+
+if (state.track_window?.current_track) {
+const track = state.track_window.current_track;
+titleEl.textContent = track.name;
+artistEl.textContent = track.artists.map(a => a.name).join(', ');
+}
+});
+
+player.addListener('initialization_error', ({ message }) => {
+setError('Init-Fehler: ' + message);
+});
+player.addListener('authentication_error', ({ message }) => {
+setError('Auth-Fehler – neu einloggen');
+clearToken();
+setStatus('Nicht verbunden');
+});
+player.addListener('account_error', ({ message }) => {
+setError('Premium Account nötig: ' + message);
+});
+
+player.connect();
+};
+
+// URI aus Link machen
+function toUri(input) {
+if (!input) return null;
+input = input.trim();
+if (input.startsWith('spotify:')) return input;
+
+const m = input.match(/open.spotify.com/(playlist|album|track|artist)/([a-zA-Z0-9]+)/);
+if (m) return spotify:\( {m[1]}: \){m[2]};
+
+return null;
+}
+
+// Etwas abspielen
+async function playUri(uri) {
+if (!accessToken || !deviceId) {
+setError('Zuerst CONNECT drücken und einloggen');
+return;
+}
+
+try {
+const body = uri.includes('track')
+? { uris: [uri] }
+: { context_uri: uri };
+
+const res = await fetch(https://api.spotify.com/v1/me/player/play?device_id=${deviceId}, { method: 'PUT', headers: { 'Authorization':Bearer ${accessToken}`,
+'Content-Type': 'application/json'
+},
+body: JSON.stringify(body)
+});
+
+if (res.status === 204 || res.status === 200) {
+setError('');
+isPlaying = true;
+playBtn.textContent = '⏸';
+} else {
+const err = await res.json();
+setError(err.error?.message || 'Konnte nicht abspielen');
+}
+} catch (e) {
+setError('Fehler: ' + e.message);
+}
+}
+
+// Controls
+document.getElementById('connectBtn').onclick = () => {
+if (accessToken) {
+setStatus('Bereits verbunden', true);
+return;
+}
+login();
+};
+
+document.getElementById('disconnect').onclick = () => {
+if (player) player.disconnect();
+clearToken();
+deviceId = null;
+setStatus('Nicht verbunden');
+titleEl.textContent = 'Ready when you are';
+artistEl.textContent = 'Connect + Playlist-Link einfügen';
+playBtn.textContent = '▶';
+setError('');
+};
+
+document.getElementById('uriPlay').onclick = () => {
+const uri = toUri(uriInput.value);
+if (!uri) {
+setError('Ungültiger Spotify-Link');
+return;
+}
+playUri(uri);
+};
+
+playBtn.onclick = async () => {
+if (!player) {
+setError('Zuerst CONNECT');
+return;
+}
+if (isPlaying) {
+await player.pause();
+} else {
+await player.resume();
+}
+};
+
+document.getElementById('next').onclick = () => {
+if (player) player.nextTrack();
+};
+
+document.getElementById('prev').onclick = () => {
+if (player) player.previousTrack();
+};
+
+document.getElementById('themeBtn').onclick = () => {
+dark = !dark;
+document.body.classList.toggle('light', !dark);
+document.getElementById('themeBtn').textContent = dark ? '☀️' : '🌙';
+};
+
+uriInput.addEventListener('keydown', e => {
+if (e.key === 'Enter') document.getElementById('uriPlay').click();
+});
+
+// Beim Laden Token prüfen
+const existingToken = getTokenFromUrl();
+if (existingToken) {
+accessToken = existingToken;
+setStatus('Token gefunden… verbinde', true);
+}
+</script>
+</body>
+</html>
